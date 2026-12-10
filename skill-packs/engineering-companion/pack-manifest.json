@@ -1,6 +1,6 @@
 {
   "pack_name": "engineering-companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "provisional",
   "status_note": "Optional engineering companion pack. Not installed by default, and not part of the Core install surface or the Core skillset.json.",
   "skills": [
@@ -11,10 +11,11 @@
         "skills/grilling/agents/openai.yaml",
         "skills/grilling/SKILL.md"
       ],
-      "provenance": "upstream-snapshot",
+      "provenance": "intentional-fork",
       "upstream_repository": "mattpocock/skills",
       "upstream_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
-      "upstream_path": "skills/productivity/grilling"
+      "upstream_path": "skills/productivity/grilling",
+      "local_reason": "Reduced to evidence-driven on-demand methods without fixed workflow or report requirements."
     },
     {
       "name": "domain-modeling",
@@ -39,49 +40,27 @@
         "skills/tdd/SKILL.md",
         "skills/tdd/tests.md"
       ],
-      "provenance": "upstream-snapshot",
-      "upstream_repository": "mattpocock/skills",
-      "upstream_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
-      "upstream_path": "skills/engineering/tdd"
-    },
-    {
-      "name": "code-review",
-      "entry": "skills/code-review/SKILL.md",
-      "canonical_files": [
-        "skills/code-review/SKILL.md"
-      ],
       "provenance": "intentional-fork",
       "upstream_repository": "mattpocock/skills",
       "upstream_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
-      "upstream_path": "skills/engineering/code-review",
-      "local_reason": "removed hard dependency on Matt setup and issue-tracker configuration; uses standalone spec/standards discovery"
-    },
-    {
-      "name": "codebase-design",
-      "entry": "skills/codebase-design/SKILL.md",
-      "canonical_files": [
-        "skills/codebase-design/agents/openai.yaml",
-        "skills/codebase-design/DEEPENING.md",
-        "skills/codebase-design/DESIGN-IT-TWICE.md",
-        "skills/codebase-design/SKILL.md"
-      ],
-      "provenance": "upstream-snapshot",
-      "upstream_repository": "mattpocock/skills",
-      "upstream_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
-      "upstream_path": "skills/engineering/codebase-design"
+      "upstream_path": "skills/engineering/tdd",
+      "local_reason": "Reduced to evidence-driven on-demand methods without fixed workflow or report requirements."
     },
     {
       "name": "improve-codebase-architecture",
       "entry": "skills/improve-codebase-architecture/SKILL.md",
       "canonical_files": [
         "skills/improve-codebase-architecture/agents/openai.yaml",
-        "skills/improve-codebase-architecture/HTML-REPORT.md",
+        "skills/improve-codebase-architecture/references/codebase-design/DEEPENING.md",
+        "skills/improve-codebase-architecture/references/codebase-design/DESIGN-IT-TWICE.md",
+        "skills/improve-codebase-architecture/references/codebase-design/README.md",
         "skills/improve-codebase-architecture/SKILL.md"
       ],
-      "provenance": "upstream-snapshot",
+      "provenance": "intentional-fork",
       "upstream_repository": "mattpocock/skills",
       "upstream_commit": "c55ee46073ed923f86ce59a5eb3b6d895095d1b7",
-      "upstream_path": "skills/engineering/improve-codebase-architecture"
+      "upstream_path": "skills/engineering/improve-codebase-architecture",
+      "local_reason": "Reduced to evidence-driven on-demand methods without fixed workflow or report requirements."
     }
   ],
   "dependencies": [],

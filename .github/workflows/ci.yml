@@ -15,6 +15,13 @@ jobs:
         # Covers the project's declared minimum (3.8), a current stable
         # release, and the latest stable release (3.14).
         python-version: ["3.8", "3.12", "3.14"]
+        exclude:
+          - os: ubuntu-latest
+            python-version: "3.8"
+        include:
+          # setup-python provides Python 3.8 for Ubuntu 24.04.
+          - os: ubuntu-24.04
+            python-version: "3.8"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

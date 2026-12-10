@@ -43,7 +43,7 @@ RETIRED_AGENT_NAMES = [
 CANONICAL_REPO = "pi-extensions"
 CANONICAL_AGENTS_PATH = "pi-extensions/agents"
 
-CORE_SKILL_COUNT = 7
+CORE_SKILL_COUNT = 4
 
 # Frontmatter keys of the retired `pi-subagents` agent dialect. The current
 # runtime does not honor them, and no tool here reads or deploys them, so they

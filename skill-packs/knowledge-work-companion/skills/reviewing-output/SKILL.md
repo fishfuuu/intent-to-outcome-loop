@@ -120,8 +120,8 @@ the pass to what the deliverable contains.
 
 If the primary artifact is software code or an engineering change — a
 script, macro, formula, automation flow, or code diff — this skill is not
-the right reviewer. Use the engineering review path instead: a dedicated
-code-review skill, or your team's engineering review process.
+the right reviewer. Use the engineering review path, an existing independent
+reviewer, or your team's engineering review process.
 
 Reviewing code against standards and spec is engineering review, not
 knowledge-work deliverable review. This skill does not own that

@@ -1,12 +1,16 @@
 """Tests for scripts/install.py. Standard library only, temp dirs only."""
 
 import io
+import hashlib
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from contextlib import redirect_stdout
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO_ROOT / "scripts"
@@ -14,8 +18,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import install  # noqa: E402
 
-ALL_SKILLS = ("shape", "evaluate", "task-router", "quick-change",
-              "bounded-change", "reviewed-change", "coordinate")
+ALL_SKILLS = ("shape", "evaluate", "reviewed-change", "coordinate")
 
 
 class TestInstall(unittest.TestCase):
@@ -129,7 +132,7 @@ class TestInstall(unittest.TestCase):
                          codex_eval.read_text(encoding="utf-8"))
         self.assertIn("disable-model-invocation: true",
                       claude_eval.read_text(encoding="utf-8"))
-        # All seven skills present under each host subdir.
+        # All four skills present under each host subdir.
         for name in ALL_SKILLS:
             self.assertTrue((self.dest / "codex" / name / "SKILL.md").exists())
             self.assertTrue((self.dest / "claude" / name / "SKILL.md").exists())
@@ -151,14 +154,275 @@ class TestInstall(unittest.TestCase):
         self.assertTrue(other.exists(), "installer deleted an unrelated skill")
 
     def test_install_reports_overwritten_files(self):
-        # Pre-create evaluate to trigger the overwrite path.
+        # Existing non-canonical content is protected from overwrite.
         ev = self.dest / "evaluate" / "SKILL.md"
         ev.parent.mkdir(parents=True)
         ev.write_text("old", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "existing skill content"):
+            self._run("--target", "codex", "--destination",
+                      str(self.dest), "--dry-run")
+        self.assertEqual(ev.read_text(encoding="utf-8"), "old")
+
+    def test_install_handles_canonical_skill_links(self):
+        self.dest.mkdir(parents=True)
+        try:
+            for name in ALL_SKILLS:
+                (self.dest / name).symlink_to(
+                    REPO_ROOT / "skills" / name,
+                    target_is_directory=True,
+                )
+        except (OSError, NotImplementedError):
+            self.skipTest("directory symlinks are unavailable on this Windows host")
+
         code, out = self._run("--target", "codex", "--destination",
-                              str(self.dest), "--dry-run")
+                              str(self.dest))
+
         self.assertEqual(code, 0, out)
-        self.assertIn("would overwrite: SKILL.md", out)
+        for name in ALL_SKILLS:
+            self.assertTrue((self.dest / name / "SKILL.md").exists(),
+                            f"linked skill was damaged: {name}")
+
+    def test_install_applies_host_overlay_to_canonical_evaluate_link(self):
+        source_root = Path(self.tmp.name) / "source"
+        source = source_root / "skills" / "evaluate"
+        shutil.copytree(REPO_ROOT / "skills" / "evaluate", source)
+        source_bytes = (source / "SKILL.md").read_bytes()
+
+        for host, marker in (
+            ("claude", "disable-model-invocation: true"),
+            ("opencode", 'opencode/autoinvoke: "false"'),
+        ):
+            with self.subTest(host=host), mock.patch.object(install, "REPO_ROOT", source_root):
+                host_dir = self.dest / host
+                host_dir.mkdir(parents=True)
+                link = host_dir / "evaluate"
+                try:
+                    link.symlink_to(source, target_is_directory=True)
+                except (OSError, NotImplementedError):
+                    self.skipTest("directory symlinks are unavailable on this host")
+                entry = next(item for item in install.load_skillset()["skills"]
+                             if item["name"] == "evaluate")
+                plan = install.install_one_skill(host, host_dir, entry, dry_run=True)
+                self.assertTrue(plan["materialized"])
+                self.assertTrue(link.is_symlink())
+                self.assertIn(str(Path("agents/openai.yaml")), plan["written"])
+
+                result = install.install_one_skill(host, host_dir, entry, dry_run=False)
+                self.assertEqual(result, plan)
+                self.assertFalse(link.is_symlink())
+                self.assertIn(marker, (link / "SKILL.md").read_text(encoding="utf-8"))
+                self.assertEqual((source / "SKILL.md").read_bytes(), source_bytes)
+                self.assertEqual((link / "agents/openai.yaml").read_bytes(),
+                                 (source / "agents/openai.yaml").read_bytes())
+
+    def test_install_rejects_conflicting_same_named_skill(self):
+        skill = self.dest / "shape"
+        skill.mkdir(parents=True)
+        marker = skill / "SKILL.md"
+        marker.write_text("third-party skill", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
+            install.main(["--target", "codex", "--destination", str(self.dest)])
+        self.assertEqual(marker.read_text(encoding="utf-8"), "third-party skill")
+
+    def test_install_rejects_linked_skill_file(self):
+        skill = self.dest / "shape"
+        skill.mkdir(parents=True)
+        target = Path(self.tmp.name) / "linked-skill.md"
+        target.write_text("third-party target", encoding="utf-8")
+        marker = skill / "SKILL.md"
+        try:
+            marker.symlink_to(target)
+        except (OSError, NotImplementedError):
+            self.skipTest("file symlinks are unavailable on this host")
+        with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
+            install.main(["--target", "codex", "--destination", str(self.dest)])
+        self.assertEqual(target.read_text(encoding="utf-8"), "third-party target")
+
+    def test_install_rejects_linked_support_file_directory(self):
+        skill = self.dest / "evaluate"
+        linked_agents = Path(self.tmp.name) / "linked-agents"
+        linked_agents.mkdir()
+        (linked_agents / "openai.yaml").write_text(
+            "third-party target", encoding="utf-8"
+        )
+        skill.mkdir(parents=True)
+        shutil.copy2(
+            REPO_ROOT / "skills" / "evaluate" / "SKILL.md",
+            skill / "SKILL.md",
+        )
+        junction = skill / "agents"
+        if os.name != "nt":
+            self.skipTest("directory junctions are Windows-only")
+        result = subprocess.run(
+            [
+                "cmd.exe", "/d", "/c",
+                "mklink", "/J", str(junction), str(linked_agents),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            self.fail(f"could not create Windows junction: {result.stderr}")
+
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                args = ["--target", "codex", "--destination", str(self.dest)]
+                if dry_run:
+                    args.append("--dry-run")
+                with self.assertRaisesRegex(ValueError, r"linked path:.*agents"):
+                    install.main(args)
+        self.assertEqual(
+            (linked_agents / "openai.yaml").read_text(encoding="utf-8"),
+            "third-party target",
+        )
+
+    def test_install_materializes_canonical_junction_for_host_overlay(self):
+        if os.name != "nt":
+            self.skipTest("directory junctions are Windows-only")
+        source_root = Path(self.tmp.name) / "source"
+        source = source_root / "skills" / "evaluate"
+        shutil.copytree(REPO_ROOT / "skills" / "evaluate", source)
+        host_dir = self.dest / "claude"
+        host_dir.mkdir(parents=True)
+        junction = host_dir / "evaluate"
+        result = subprocess.run(
+            [
+                "cmd.exe", "/d", "/c",
+                "mklink", "/J", str(junction), str(source),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode != 0:
+            self.fail(f"could not create Windows junction: {result.stderr}")
+
+        entry = next(item for item in install.load_skillset()["skills"]
+                     if item["name"] == "evaluate")
+        with mock.patch.object(install, "REPO_ROOT", source_root):
+            result = install.install_one_skill("claude", host_dir, entry, False)
+        self.assertTrue(result["materialized"])
+        self.assertFalse(junction.is_symlink())
+        self.assertIn(
+            "disable-model-invocation: true",
+            (junction / "SKILL.md").read_text(encoding="utf-8"),
+        )
+        self.assertNotIn(
+            "disable-model-invocation",
+            (source / "SKILL.md").read_text(encoding="utf-8"),
+        )
+        self.assertFalse(install.is_link(junction))
+
+    def test_both_preflights_both_hosts_before_writing(self):
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                destination = self.dest / ("dry-run" if dry_run else "install")
+                marker = destination / "claude" / "shape" / "SKILL.md"
+                marker.parent.mkdir(parents=True)
+                marker.write_text("third-party skill", encoding="utf-8")
+                args = ["--target", "both", "--destination", str(destination)]
+                if dry_run:
+                    args.append("--dry-run")
+
+                with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
+                    install.main(args)
+
+                self.assertFalse(
+                    (destination / "codex").exists(),
+                    "Codex files were written before Claude preflight completed",
+                )
+                self.assertEqual(
+                    marker.read_text(encoding="utf-8"), "third-party skill"
+                )
+
+    def test_both_rejects_host_directories_with_same_junction_target(self):
+        if os.name != "nt":
+            self.skipTest("directory junctions are Windows-only")
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                destination = self.dest / ("dry-run" if dry_run else "install")
+                destination.mkdir(parents=True)
+                shared = Path(self.tmp.name) / (
+                    "shared-dry-run" if dry_run else "shared-install"
+                )
+                shared.mkdir()
+                for host in ("codex", "claude"):
+                    junction = destination / host
+                    result = subprocess.run(
+                        [
+                            "cmd.exe", "/d", "/c",
+                            "mklink", "/J", str(junction), str(shared),
+                        ],
+                        capture_output=True,
+                        text=True,
+                    )
+                    if result.returncode != 0:
+                        self.fail(f"could not create Windows junction: {result.stderr}")
+
+                args = ["--target", "both", "--destination", str(destination)]
+                if dry_run:
+                    args.append("--dry-run")
+                with self.assertRaisesRegex(ValueError, "resolve to different paths"):
+                    install.main(args)
+                self.assertEqual(list(shared.iterdir()), [])
+
+    def test_both_rejects_file_in_install_directory_path_before_writing(self):
+        for dry_run in (True, False):
+            for blocked_path in ("claude", "ancestor"):
+                with self.subTest(dry_run=dry_run, blocked_path=blocked_path):
+                    root = self.dest / f"{dry_run}-{blocked_path}"
+                    root.mkdir(parents=True)
+                    if blocked_path == "claude":
+                        destination = root
+                        blocker = root / "claude"
+                    else:
+                        blocker = root / "ancestor"
+                        destination = blocker / "skills"
+                    blocker.write_bytes(b"keep this file")
+                    args = ["--target", "both", "--destination", str(destination)]
+                    if dry_run:
+                        args.append("--dry-run")
+
+                    with self.assertRaisesRegex(
+                        ValueError, rf"not a directory:.*{blocked_path}$"
+                    ):
+                        install.main(args)
+
+                    self.assertEqual(list(root.iterdir()), [blocker])
+                    self.assertEqual(blocker.read_bytes(), b"keep this file")
+
+    def test_install_preserves_legacy_directories(self):
+        legacy = self.dest / "codebase-design"
+        legacy.mkdir(parents=True)
+        (legacy / "SKILL.md").write_text("old skill", encoding="utf-8")
+        (legacy / "DEEPENING.md").write_text("user notes", encoding="utf-8")
+        code, out = self._run("--target", "codex", "--destination", str(self.dest))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sorted(p.name for p in legacy.iterdir()),
+                         ["DEEPENING.md", "SKILL.md"])
+        self.assertEqual((legacy / "DEEPENING.md").read_text(encoding="utf-8"), "user notes")
+
+    def test_install_updates_exact_previous_core_copy(self):
+        skill = self.dest / "shape"
+        skill.mkdir(parents=True)
+        marker = skill / "SKILL.md"
+        marker.write_text("previous ITOL version", encoding="utf-8")
+        old_hash = hashlib.sha256(
+            marker.read_text(encoding="utf-8").encode("utf-8")
+        ).hexdigest()
+        key = "shape/SKILL.md"
+
+        with mock.patch.dict(install.PREVIOUS_CORE_FILES, {key: old_hash}):
+            code, out = self._run(
+                "--target", "codex", "--destination", str(self.dest)
+            )
+
+        self.assertEqual(code, 0, out)
+        self.assertEqual(
+            marker.read_text(encoding="utf-8"),
+            (REPO_ROOT / "skills" / "shape" / "SKILL.md").read_text(
+                encoding="utf-8"
+            ),
+        )
 
     def test_grok_target_rejected(self):
         # Grok is experimental with no native installer target.
@@ -169,7 +433,7 @@ class TestInstall(unittest.TestCase):
         code, out = self._run("--target", "opencode", "--destination",
                               str(self.dest))
         self.assertEqual(code, 0, out)
-        # All seven skills install, and the full package recurses (the
+        # All four skills install, and the full package recurses (the
         # shape reference must be carried, not just SKILL.md).
         for name in ALL_SKILLS:
             self.assertTrue((self.dest / name / "SKILL.md").exists(),
@@ -238,7 +502,7 @@ class TestInstall(unittest.TestCase):
         code, out = self._run("--target", "antigravity", "--destination",
                               str(self.dest))
         self.assertEqual(code, 0, out)
-        # Seven Core install, with the full package recursed (references
+        # Four core install, with the full package recursed (references
         # must be carried, not just SKILL.md).
         for name in ALL_SKILLS:
             self.assertTrue((self.dest / name / "SKILL.md").exists(),

@@ -1,6 +1,6 @@
 ---
 name: "discover-business-contract"
-description: "Turn complex business reality, prototypes, and source artifacts into the material business contract engineering must not have to invent. Use when problem, outcome, and solution direction are already stable, but prototypes, documents, or handoffs leave material business semantics unclear (business flow, business rules, business data meaning, state/permission transitions, or prototype actions & decision rituals). Do not use for Shape (bare \"build an Agent/system\" or unclear problem/outcome); do not use for whether to invest (worth-building-now); do not use for technical schema/API/SQL/service design (task-router / reviewed-change). Triggers: 业务契约, 原型缺口, 业务规则, 字段口径, 状态流转, 决策仪式, 导出后谁接手, 驳回后去哪. Use when the user runs /discover-business-contract."
+description: "Turn complex business reality, prototypes, and source artifacts into the material business contract engineering must not have to invent. Use when problem, outcome, and solution direction are already stable, but prototypes, documents, or handoffs leave material business semantics unclear (business flow, business rules, business data meaning, state/permission transitions, or prototype actions & decision rituals). Do not use for Shape (bare \"build an Agent/system\" or unclear problem/outcome); do not use for whether to invest (shape); do not use for technical schema/API/SQL/service design (implementation under project rules, with independent review when warranted). Triggers: 业务契约, 原型缺口, 业务规则, 字段口径, 状态流转, 决策仪式, 导出后谁接手, 驳回后去哪. Use when the user runs /discover-business-contract."
 ---
 
 # Discover business contract
@@ -20,11 +20,11 @@ completed goal interview (that is `shape`'s job).
 This skill does **not** decide:
 - Whether this problem is real → `shape` / `observe-real-work`
 - Why to build or what solution form to adopt → `shape`
-- Whether it is worth investing in → `worth-building-now`
-- How to bound a PoC → `bounded-validation`
+- Whether it is worth investing in → `shape`
+- How to bound a PoC → `smallest-real-deployment`
 - How to shrink a minimum real deployment → `smallest-real-deployment`
 - Whether it was adopted post-release → `adopted-not-released`
-- Technical architecture, database tables, API schemas, SQL, or component implementation → `task-router` / `reviewed-change`
+- Technical architecture, database tables, API schemas, SQL, or component implementation → the implementation agent under project rules, with independent review when warranted
 
 ## Use when
 
@@ -38,8 +38,8 @@ This skill does **not** decide:
 
 - The request is bare ("做个 Agent", "做个系统", "做个 dashboard", "我们需要审批平台") where the real problem, outcome, and solution form are not yet shaped → `shape`.
 - The pain is unverified or only described through hearsay without watching real work → `observe-real-work`.
-- The live question is whether this problem is worth internal investment → `worth-building-now`.
-- The live question is technical engineering design (API schema, PostgreSQL tables, SQL queries, UI component layout, caching) → `task-router` / `reviewed-change`.
+- The live question is whether this problem is worth internal investment → `shape`.
+- The live question is technical engineering design (API schema, PostgreSQL tables, SQL queries, UI component layout, caching) → the implementation agent under project rules, with independent review when warranted.
 
 ## Coverage lenses (Use only what is material)
 
@@ -162,7 +162,7 @@ Only when:
 - All material intended future behaviors and decision rituals are `CONFIRMED`. `OBSERVED` evidence may support that confirmation, but it does not substitute for authorized confirmation when future behavior is in question;
 - All material conflicts have received authorized dispositions;
 - Engineering does not need to invent any material business decision, and remaining questions are ordinary technical implementation details (API names, SQL queries, table schemas, component hierarchy, button spacing, caching, standard tech error handling):
-- **STOP and hand off implementation to `task-router`.**
+- **STOP and hand off implementation to the implementation agent under project rules.**
 
 ## Output contract
 
@@ -195,4 +195,4 @@ Plain text, structured and concise:
 *(Do not output an Engineering Handoff Note that suggests full implementation is ready).*
 
 **B. If no material UNRESOLVED remains (Ready for engineering):**
-- **Engineering Handoff Note:** Brief list of technical areas ready for `task-router`.
+- **Engineering Handoff Note:** Brief list of technical areas ready for the implementation agent under project rules.

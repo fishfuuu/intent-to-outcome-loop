@@ -166,11 +166,11 @@ class KnowledgeWorkCompanionTests(unittest.TestCase):
             self.assertIn(UPSTREAM_COMMIT, text, label)
             self.assertIn(UPSTREAM_REPO, text, label)
 
-    def test_not_in_seven_core_or_default_installer(self):
+    def test_not_in_core_or_default_installer(self):
         skillset_text = (REPO_ROOT / "skillset.json").read_text(encoding="utf-8")
         skillset = json.loads(skillset_text)
         core_names = [s["name"] for s in skillset["skills"]]
-        self.assertEqual(len(core_names), 7)
+        self.assertEqual(len(core_names), 4)
         installer_text = (REPO_ROOT / "scripts" / "install.py").read_text(
             encoding="utf-8"
         )
@@ -309,7 +309,7 @@ class KnowledgeWorkCompanionTests(unittest.TestCase):
         for name in EXPECTED:
             self.assertIn(name, text)
         self.assertIn("not installed by default", lower)
-        self.assertIn("seven core", lower)
+        self.assertIn("four core", lower)
         self.assertIn("example only", lower)
         for boundary in (
             "engineering-companion",

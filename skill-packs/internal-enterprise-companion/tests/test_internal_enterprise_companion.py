@@ -23,8 +23,6 @@ import yaml_subset  # noqa: E402
 EXPECTED_SKILLS = {
     "observe-real-work",
     "discover-business-contract",
-    "worth-building-now",
-    "bounded-validation",
     "smallest-real-deployment",
     "adopted-not-released",
 }
@@ -106,7 +104,7 @@ class TestInternalEnterpriseCompanionPack(unittest.TestCase):
 
         # Technical implementation strictly handed off, not designed inside skill
         self.assertIn("Strictly forbidden in this skill: designing database tables", text)
-        self.assertIn("task-router", text)
+        self.assertIn("implementation agent under project rules", text)
 
         # Interview discipline: prepared questions, claim-source separation, read-back
         self.assertIn("block the most contract content", text)
@@ -125,36 +123,13 @@ class TestInternalEnterpriseCompanionPack(unittest.TestCase):
         self.assertIn("does not by itself authorize what should happen tomorrow", text)
         self.assertIn("Do not invent a product, Agent, or architecture", text)
 
-    def test_worth_building_now_contracts(self):
-        text = (PACK_ROOT / "skills" / "worth-building-now" / "SKILL.md").read_text(encoding="utf-8")
-
-        # Three questions + worthiness check
-        self.assertIn("Pain.", text)
-        self.assertIn("Impact.", text)
-        self.assertIn("Feasibility.", text)
-        self.assertIn("Worthiness.", text)
-
-        # Allows Not now verdict
-        self.assertIn("Not now", text)
-        self.assertIn("Worth validating", text)
-
-        # Missing owner blocks formal delivery/validation claims
-        self.assertIn("Owner rule.", text)
-
-    def test_bounded_validation_contracts(self):
-        text = (PACK_ROOT / "skills" / "bounded-validation" / "SKILL.md").read_text(encoding="utf-8")
-
-        # Five boundings
-        self.assertIn("Name the claim.", text)
-        self.assertIn("Name the referee.", text)
-        self.assertIn("Name real-enough evidence.", text)
-        self.assertIn("Name the next judgment moment.", text)
-        self.assertIn("Name the outcome branches the decision needs", text)
-        self.assertIn("Two is fine", text)
-
-        # Rejects synthetic/mock data as business value proof
-        self.assertIn("Synthetic, mock, cherry-picked demo data", text)
-        self.assertTrue("cannot prove business value" in text or "**cannot** prove business value" in text)
+    def test_absorbed_methods_preserve_investment_and_validation(self):
+        shape = (REPO_ROOT / "skills/shape/SKILL.md").read_text(encoding="utf-8")
+        for concept in ("observed pain and impact", "maintenance", "business owner"):
+            self.assertIn(concept, shape)
+        validation = (PACK_ROOT / "skills/smallest-real-deployment/SKILL.md").read_text(encoding="utf-8")
+        for concept in ("Bound the claim", "who can judge", "judgment moment", "outcome branches"):
+            self.assertIn(concept, validation)
 
     def test_smallest_real_deployment_contracts(self):
         text = (PACK_ROOT / "skills" / "smallest-real-deployment" / "SKILL.md").read_text(encoding="utf-8")
@@ -164,9 +139,9 @@ class TestInternalEnterpriseCompanionPack(unittest.TestCase):
         self.assertIn("real-enough data for the claim", text)
         self.assertIn("business person does the thing", text)
 
-        # Does not implement code; hands to task-router
+        # Does not implement code; hands implementation to the implementation agent
         self.assertIn("Do not implement here.", text)
-        self.assertIn("hand implementation to `task-router`", text)
+        self.assertIn("hand implementation to the implementation agent", text)
 
     def test_adopted_not_released_contracts(self):
         text = (PACK_ROOT / "skills" / "adopted-not-released" / "SKILL.md").read_text(encoding="utf-8")

@@ -4,7 +4,7 @@ Optional companion skills for everyday and professional knowledge work:
 turning evidence into judgment, judgment into a responsible decision, and a
 material deliverable into something trustworthy.
 
-This pack is **not** Seven Core, not a Core extension point, not a mandatory
+This pack is **not** part of the four Core skills, not a Core extension point, not a mandatory
 workflow, and not an orchestrator. Skills can be used one at a time. There
 is no required pipeline, no state machine, no router, and no approval
 framework.
@@ -59,7 +59,7 @@ this pack's boundaries require it. See `THIRD_PARTY_NOTICES.md` and
 | Enterprise problem discovery and bounded adoption | `internal-enterprise-companion` |
 | Everyday / professional knowledge-work judgment | **`knowledge-work-companion`** (this pack) |
 | Windows host / runtime safety | `windows-agent-safety` |
-| Intent-to-Outcome delivery governance | Seven Core |
+| Intent-to-Outcome delivery governance | Core skills |
 
 `reviewing-output` reviews knowledge-work deliverables. It does not review
 code or engineering changes; those follow the engineering review path. It is
@@ -83,7 +83,7 @@ run.
 
 **Maturity: provisional.** Not installed by default. Not in `skillset.json`.
 Not part of the Core install surface. `scripts/install.py` installs the
-Seven Core skills only.
+Four Core skills only.
 
 The pack ships exactly three skills. Capture, meetings, and document /
 spreadsheet / deck / email / calendar tooling are deliberately out of
