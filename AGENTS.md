@@ -5,7 +5,7 @@ anyone changing it.
 
 ## Keep it light
 
-- Seven skills, one installer, one validator. Do not add a state
+- A small set of independent skills, one installer, one validator. Do not add a state
   machine, a task board, a daemon, a database, a web UI, or an MCP
   server.
 - Python standard library only for `install.py` and `validate.py`. No
@@ -61,6 +61,5 @@ CI runs `validate` and `unittest` on Windows and Ubuntu.
 
 ## This repo is not maintained by its own skills
 
-You do not need to run `shape`, `task-router`, or any change skill to
-maintain this repository. The skills are the product. Use judgment and
-the commands above.
+The skills are the product. Follow the repository rules and use the
+verification commands above.

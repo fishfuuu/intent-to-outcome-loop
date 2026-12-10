@@ -1,30 +1,15 @@
 # Third-party notices
 
-This optional pack includes material derived from Matt Pocock's skills
-repository.
+This optional pack includes material derived from Matt Pocock's skills repository.
 
-- Upstream: https://github.com/mattpocock/skills
-- Upstream branch (informational): `main`
-- Snapshot commit:
-  `c55ee46073ed923f86ce59a5eb3b6d895095d1b7`
-- License: MIT
+- Upstream repository is `mattpocock/skills` on GitHub.
+- Original snapshot commit is `c55ee46073ed923f86ce59a5eb3b6d895095d1b7`.
+- License is MIT.
 
-## Upstream snapshots (text-equivalent copies)
-
-Copied from the recorded upstream commit. Newlines in this repository are
-LF. Content is otherwise unmodified.
-
-- `grilling` — `skills/productivity/grilling`
-- `domain-modeling` — `skills/engineering/domain-modeling`
-- `tdd` — `skills/engineering/tdd`
-- `codebase-design` — `skills/engineering/codebase-design`
-- `improve-codebase-architecture` — `skills/engineering/improve-codebase-architecture`
-
-## Intentional fork (modified)
-
-- `code-review` — derived from `skills/engineering/code-review`
-  Local reason: removed hard dependency on Matt setup and issue-tracker
-  configuration; uses standalone spec/standards discovery.
+`domain-modeling` retains its upstream text. `grilling`, `tdd`, and
+`improve-codebase-architecture` are locally simplified adaptations. The latter
+contains the adapted `codebase-design` reference and its deeper method files.
+The former `code-review` method has been absorbed into independent review.
 
 ## MIT License (Matt Pocock)
 

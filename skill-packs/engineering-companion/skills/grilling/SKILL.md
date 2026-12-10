@@ -1,28 +1,34 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: Stress-test a plan or decision when explicitly requested. Challenge consequential assumptions using available evidence and focused questions.
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+# Grilling
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+## Purpose
 
-Format a round like so:
+Expose assumptions or trade-offs that could change a decision.
 
-```
-❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+## Use when
 
-➡️ <your recommended answer>
+The user asks to grill an idea, challenge a plan, or stress-test a decision.
 
----
+## Do not use when
 
-❓ **Q2** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>
+A clear task can proceed, or the user only needs an explanation.
 
-➡️ <your recommended answer>
-```
+## Required inputs
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+A proposed decision and its intended outcome.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
+## Procedure
 
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+Inspect accessible facts first. Seek a concrete counterexample to the preferred approach. Focus questions on consequential unknowns and dependencies, using the user's answers to choose the next question. Offer a grounded recommendation when possible. Stop questioning when the decision has enough evidence. Summarize what survived scrutiny, what changed, and any remaining material uncertainty.
+
+## Stop conditions
+
+The user can decide with the available evidence, an unresolved external fact is identified, or the user redirects the work.
+
+## Output contract
+
+A concise assessment with the decision, supporting and opposing evidence, and remaining material choices.

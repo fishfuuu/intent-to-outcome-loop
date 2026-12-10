@@ -1,8 +1,8 @@
 {
   "pack_name": "knowledge-work-companion",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "status": "provisional",
-  "status_note": "Optional knowledge-work companion pack. Not installed by default, and not part of the Core install surface or the Core skillset.json. scripts/install.py installs the Seven Core skills only.",
+  "status_note": "Optional knowledge-work companion pack. Not installed by default, and not part of the Core install surface or the Core skillset.json. scripts/install.py installs the four Core skills only.",
   "skills": [
     {
       "name": "research-synthesis",

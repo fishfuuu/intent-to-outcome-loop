@@ -1,7 +1,7 @@
 {
   "name": "intent-to-outcome-loop",
-  "version": "0.4.0",
-  "description": "Lightweight, vendor-neutral delivery skills for coding agents.",
+  "version": "0.5.0",
+  "description": "Independent skills for clarifying requirements, reviewing important changes, and evaluating outcomes.",
   "hosts": {
     "codex": {"support": "supported"},
     "claude": {"support": "supported"},
@@ -24,27 +24,6 @@
       "invocation_mode": "user-only",
       "hosts": {"codex": "supported", "claude": "supported", "pi": "supported", "opencode": "experimental", "antigravity": "experimental", "grok": "experimental"},
       "source": "skills/evaluate/SKILL.md"
-    },
-    {
-      "name": "task-router",
-      "display_name": "Task Router",
-      "invocation_mode": "user",
-      "hosts": {"codex": "supported", "claude": "supported", "pi": "supported", "opencode": "experimental", "antigravity": "experimental", "grok": "experimental"},
-      "source": "skills/task-router/SKILL.md"
-    },
-    {
-      "name": "quick-change",
-      "display_name": "Quick Change",
-      "invocation_mode": "user",
-      "hosts": {"codex": "supported", "claude": "supported", "pi": "supported", "opencode": "experimental", "antigravity": "experimental", "grok": "experimental"},
-      "source": "skills/quick-change/SKILL.md"
-    },
-    {
-      "name": "bounded-change",
-      "display_name": "Bounded Change",
-      "invocation_mode": "user",
-      "hosts": {"codex": "supported", "claude": "supported", "pi": "supported", "opencode": "experimental", "antigravity": "experimental", "grok": "experimental"},
-      "source": "skills/bounded-change/SKILL.md"
     },
     {
       "name": "reviewed-change",

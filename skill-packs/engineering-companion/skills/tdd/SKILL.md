@@ -1,38 +1,37 @@
 ---
 name: tdd
-description: Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions "red-green-refactor", or wants integration tests.
+description: Test-first development when requested or when a focused regression benefits from a failing example. Derive expected behavior from the requirement and verify the failure before implementing.
 ---
 
-# Test-Driven Development
+# TDD
 
-TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
+## Purpose
 
-When exploring the codebase, read `CONTEXT.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+Use a meaningful failing test to guide a small behavior change.
 
-## What a good test is
+## Use when
 
-Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
+The user or project requires test-first work, or a focused failure example will resolve uncertainty about the intended behavior.
 
-See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
+## Do not use when
 
-## Seams: where tests go
+Existing verification already establishes the needed evidence, or another verification method better observes the result.
 
-A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
+## Required inputs
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+A behavior to establish and a practical test entry point. Derive expected results from the requirement, business rule, or known counterexample independently of the implementation.
 
-Ask: "What's the public interface, and which seams should we test?"
+## Procedure
 
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+1. Inspect the existing test conventions and relevant behavior. Write the smallest test of the intended observable result through an existing supported interface.
+2. Run it and confirm it fails for the intended behavioral reason. Fix broken setup or an invalid expectation before changing implementation. When the baseline cannot produce the failure, record the limitation and use an explicit counterexample or other relevant evidence.
+3. Make the smallest sufficient correction, run the focused test, then the relevant existing checks. Refactor when useful while keeping the evidence green. For multiple behaviors proceed in small testable increments.
+4. Use [tests.md](tests.md) and [mocking.md](mocking.md) when test design needs more detail. Prefer actual boundaries where practical and exercise important failure paths. Report exactly what ran and its result.
 
-## Anti-patterns
+## Stop conditions
 
-- **Implementation-coupled**: mocks internal collaborators, tests private methods, or verifies through a side channel (querying the database instead of using the interface). The tell: the test breaks when you refactor but behavior hasn't changed.
-- **Tautological**: the assertion recomputes the expected value the way the code does (`expect(add(a, b)).toBe(a + b)`, a snapshot derived by hand the same way, a constant asserted equal to itself), so it passes by construction and can never disagree with the code. Expected values must come from an independent source of truth: a known-good literal, a worked example, the spec.
-- **Horizontal slicing**: writing all tests first, then all implementation. Bulk tests verify _imagined_ behavior: you test the _shape_ of things rather than user-facing behavior, the tests go insensitive to real changes, and you commit to test structure before understanding the implementation. Work in **vertical slices** instead: one test → one implementation → repeat, each test a **tracer bullet** that responds to what the last cycle taught you.
+The requested behavior and relevant preserved behaviors are verified, or a missing requirement or unavailable environment prevents a reliable result.
 
-## Rules of the loop
+## Output contract
 
-- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
-- **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+State the independent expected result, meaningful failure observed, correction, and checks that ran. State evidence limits for claims the tests cannot establish.

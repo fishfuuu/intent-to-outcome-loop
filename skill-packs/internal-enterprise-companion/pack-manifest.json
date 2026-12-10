@@ -1,6 +1,6 @@
 {
   "pack_name": "internal-enterprise-companion",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "status": "provisional",
   "status_note": "Optional companion skill pack for internal enterprise delivery. Not installed by default, and not part of the Core install surface or the Core skillset.json.",
   "skills": [
@@ -16,20 +16,6 @@
       "entry": "skills/discover-business-contract/SKILL.md",
       "canonical_files": [
         "skills/discover-business-contract/SKILL.md"
-      ]
-    },
-    {
-      "name": "worth-building-now",
-      "entry": "skills/worth-building-now/SKILL.md",
-      "canonical_files": [
-        "skills/worth-building-now/SKILL.md"
-      ]
-    },
-    {
-      "name": "bounded-validation",
-      "entry": "skills/bounded-validation/SKILL.md",
-      "canonical_files": [
-        "skills/bounded-validation/SKILL.md"
       ]
     },
     {
